@@ -140,7 +140,6 @@ class StockPicking(orm.Model):
                     'name': product.name,
                     'product_uom_qty': product_uom_qty,
                     'price_unit': price_unit,
-                    'product_uom': product.uom_id.id
                     }
                 if product_id in stock_product:  # Update line
                     state = 'update'
@@ -162,7 +161,8 @@ class StockPicking(orm.Model):
                         'picking_id': stock.id,
                         'product_uom_qty': product_uom_qty,
                         'state': 'done',
-                        })
+                        'product_uom': product.uom_id.id
+                    })
 
                     line_pool.create(cr, uid, data, context=context)
 
