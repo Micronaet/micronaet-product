@@ -96,9 +96,7 @@ class StockPicking(orm.Model):
         # ----------------------------------
         # Create import log for this import:
         # ----------------------------------
-        log_f = open(os.path.join(
-            path, '{}.log'.format(stock.filename)),
-            'w', encoding='utf-8')
+        log_f = open(os.path.join(path, '{}.log'.format(stock.filename)), 'w')
 
         for row in range(ws.nrows):  # Loop on all rows
             try:
