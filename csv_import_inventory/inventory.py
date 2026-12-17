@@ -99,7 +99,7 @@ class StockPicking(orm.Model):
         # ----------------------------------
         log_f = open(os.path.join(path, '{}.log'.format(stock.filename)), 'w')
 
-        for row in range(ws.nrows):  # Loop on all rows
+        for row in range(5):  #ws.nrows):  # Loop on all rows
             try:
                 # Code
                 try:
