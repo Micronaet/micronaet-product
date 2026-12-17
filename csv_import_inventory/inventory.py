@@ -161,7 +161,7 @@ class StockPicking(orm.Model):
 
                     # Onchange integration
                     onchange_data = line_pool.onchange_product_id(
-                        cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id)
+                        cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id).get('value', {})
                     pdb.set_trace()
                     data.update(onchange_data)
                     # TODO line_pool.create(cr, uid, data, context=context)
