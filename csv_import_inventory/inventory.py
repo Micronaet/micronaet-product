@@ -162,7 +162,7 @@ class StockPicking(orm.Model):
                     onchange_data = line_pool.onchange_product_id(
                         cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id).get('value', {})
                     data.update(onchange_data)
-                    # TODO line_pool.create(cr, uid, data, context=context)
+                    line_pool.create(cr, uid, data, context=context)
 
                 _logger.info('%s. Product %s %s to: %s' % (row + 1, default_code, state, product_uom_qty))
             except:
