@@ -148,6 +148,12 @@ class StockPicking(orm.Model):
 
                 else:  # create line
                     state = 'create'
+
+                    # Onchange integration
+                    onchange_data = line_pool.onchange_product_id(
+                        cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id).get('value', {})
+                    data.update(onchange_data)
+
                     # Create integration:
                     data.update({
                         'date': now,
@@ -158,10 +164,6 @@ class StockPicking(orm.Model):
                         'state': 'done',
                         })
 
-                    # Onchange integration
-                    onchange_data = line_pool.onchange_product_id(
-                        cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id).get('value', {})
-                    data.update(onchange_data)
                     line_pool.create(cr, uid, data, context=context)
 
                 _logger.info('%s. Product %s %s to: %s' % (row + 1, default_code, state, product_uom_qty))
