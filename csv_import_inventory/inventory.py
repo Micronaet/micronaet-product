@@ -39,20 +39,155 @@ from openerp.tools import (DEFAULT_SERVER_DATE_FORMAT,
 
 _logger = logging.getLogger(__name__)
 
+
+class StockPicking(orm.Model):
+    ''' Import as a stock picking document
+    '''
+    _inherit = 'stock.picking'
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # Button event:
+    # ------------------------------------------------------------------------------------------------------------------
+    def action_import_inventory_in_picking(self, cr, uid, ids, context=None):
+        """ Import detail button
+        """
+        path = '/home/administrator/photo/xls/inventory'  # TODO parametrize
+        _logger.info('Start import from path: %s' % path)
+
+        # Pool used:
+        line_pool = self.pool.get('stock.move')
+        product_pool = self.pool.get('product.product')
+
+        # --------------------------------------------------------------------------------------------------------------
+        # Current document:
+        # --------------------------------------------------------------------------------------------------------------
+        stock = self.browse(cr, uid, ids, context=context)[0]
+        picking = stock.picking_type_id
+        location_src_id = picking.default_location_src_id.id
+        location_dest_id = picking.default_location_dest_id.id
+        partner_id = stock.partner_id.id
+        now = str(datetime.now())[:10]
+
+        if not stock.filename:
+            raise osv.except_osv(
+                _('Import error'),
+                _('Need a file name to import in path %s' % path),
+            )
+
+        # Load current status of document:
+        stock_product = {}  # converter key=product ID, value=item ID
+        for line in stock.move_lines:
+            stock_product[item.product_id.id] = line.id
+
+        # --------------------------------------------------------------------------------------------------------------
+        #                Open XLS document (first WS):
+        # --------------------------------------------------------------------------------------------------------------
+        # Read excel file:
+        try:
+            fullname = os.path.join(path, stock.filename)
+            wb = xlrd.open_workbook(fullname)
+            ws = wb.sheet_by_index(0)
+        except:
+            raise osv.except_osv(
+                _('Open file error'),
+                _('Cannot found this file in: %s' % path),
+            )
+
+        # ----------------------------------
+        # Create import log for this import:
+        # ----------------------------------
+        log_f = open(os.path.join(
+            path, '{}.log'.format(stock.filename)),
+            'w', encoding='utf-8')
+
+        for row in range(ws.nrows):  # Loop on all rows
+            try:
+                # Code
+                try:
+                    default_code = ws.cell(row, 0).value.upper()
+                except:
+                    default_code = ''
+                if not default_code:
+                    log_f.write('{}. Product not found\n'.format(row + 1))
+                    continue  # jump
+
+                # Quantity:
+                try:
+                    product_uom_qty = float(ws.cell(row, 1).value)
+                except:
+                    product_uom_qty = 0
+                if not product_uom_qty:
+                    log_f.write('{}. Empty quantity\n'.format(row + 1))
+                    continue
+
+                # Price:
+                price_unit = 0
+
+                product_ids = product_pool.search(cr, uid, [
+                    ('default_code', '=', default_code),
+                ], context=context)
+                if not product_ids:
+                    log_f.write('{}. Code not found: {}\n'.format(row + 1, default_code))
+                    continue  # jump
+
+                elif len(product_ids) > 1:
+                    log_f.write('{}. Multiple code found (use first): {}\n'.format(row + 1, default_code))
+
+                product_id = product_ids[0]
+                product = product_pool.browse(cr, uid, product_id, context=context)
+
+                # Default:
+                data = {
+                    'name': product.name,
+                    'product_uom_qty': product_uom_qty,
+                    'price_unit': price_unit,
+                    'product_uom': product.uom_id.id
+                    }
+                if product_id in stock_product:  # Update line
+                    state = 'update'
+                    line_pool.write(cr, uid, stock_product[product_id], data, context=context)
+
+                else:  # create line
+                    state = 'create'
+                    # Create integration:
+                    data.update({
+                        'date': now,
+                        'date_expected': now,
+                        'product_id': product_id,
+                        'picking_id': stock.id,
+                        'product_uom_qty': product_uom_qty,
+                        'state': 'done',
+                        })
+
+                    # Onchange integration
+                    onchange_data = line_pool.onchange_product_id(
+                        cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id, context=context)
+                    pdb.set_trace()
+                    data.update(onchange_data)
+                    # TODO line_pool.create(cr, uid, data, context=context)
+
+                _logger.info('%s. Product %s %s to: %s' % (row + 1, default_code, state, product_uom_qty))
+            except:
+                _logger.error('%s. Errore %s' % (row + 1, sys.exc_info()))
+        return True
+
+    _columns = {
+        'filename': fields.char('Filename', size=80),
+    }
+
+
 class ProductProduct(orm.Model):
     ''' Link product to inventory purchase order
     '''
     _inherit = 'product.product'
     
     _columns = {
-        'purchase_id': fields.many2one(
-            'purchase.order', 'Purchase inventory'),
+        'purchase_id': fields.many2one('purchase.order', 'Purchase inventory'),
             
         # TODO remove (moved in inventory_field module    
-        'inventory_start': fields.float(
-            'Inventory start', digits=(16, 3)),
+        'inventory_start': fields.float('Inventory start', digits=(16, 3)),
         'inventory_delta': fields.float(
-            'Inventory delta', digits=(16, 3), 
+            'Inventory delta', digits=(16, 3),
             help='Delta inventory for post correction retroactive'),
         'inventory_date': fields.date('Inventory date'),    
         # TODO remove (moved in inventory_field module            
@@ -394,4 +529,3 @@ class LogImportation(orm.Model):
         'purchase_id': fields.many2one('purchase.order', 'Purchase'),
         #'picking_id': fields.many2one('stock.picking', 'Picking'),
         }
-# vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

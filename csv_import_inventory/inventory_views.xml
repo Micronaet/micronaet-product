@@ -31,6 +31,21 @@
         </field>
     </record>-->
 
+    <!-- stock.picking -->
+    <record model="ir.ui.view" id="view_stock_picking_import_form">
+        <field name="name">stock.picking.import</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="before">
+                <group name="import_picking_block" colspan="4" col="4">
+                    <field name="filename" />
+                    <button name="action_import_inventory_in_picking" string="Importa inventario" type="object" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
     <!--stock.inventory-->
     <record model="ir.ui.view" id="view_stock_inventory_import_form">
         <field name="name">stock.inventory.import</field>
