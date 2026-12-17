@@ -78,7 +78,7 @@ class StockPicking(orm.Model):
         # Load current status of document:
         stock_product = {}  # converter key=product ID, value=item ID
         for line in stock.move_lines:
-            stock_product[item.product_id.id] = line.id
+            stock_product[line.product_id.id] = line.id
 
         # --------------------------------------------------------------------------------------------------------------
         #                Open XLS document (first WS):
