@@ -51,6 +51,7 @@ class StockPicking(orm.Model):
     def action_import_inventory_in_picking(self, cr, uid, ids, context=None):
         """ Import detail button
         """
+        pdb.set_trace()
         path = '/home/administrator/photo/xls/inventory'  # TODO parametrize
         _logger.info('Start import from path: %s' % path)
 
