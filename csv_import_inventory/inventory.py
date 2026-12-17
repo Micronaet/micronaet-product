@@ -52,7 +52,6 @@ class StockPicking(orm.Model):
     def action_import_inventory_in_picking(self, cr, uid, ids, context=None):
         """ Import detail button
         """
-        pdb.set_trace()
         path = '/home/administrator/photo/xls/inventory'  # TODO parametrize
         _logger.info('Start import from path: %s' % path)
 
@@ -162,7 +161,6 @@ class StockPicking(orm.Model):
                     # Onchange integration
                     onchange_data = line_pool.onchange_product_id(
                         cr, uid, ids, product_id, location_src_id, location_dest_id, partner_id).get('value', {})
-                    pdb.set_trace()
                     data.update(onchange_data)
                     # TODO line_pool.create(cr, uid, data, context=context)
 
