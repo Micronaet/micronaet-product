@@ -113,7 +113,7 @@ class StockPicking(orm.Model):
 
                 # Quantity:
                 try:
-                    product_uom_qty = float(ws.cell(row, 1).value)
+                    product_uom_qty = float(ws.cell(row, 2).value)
                 except:
                     product_uom_qty = 0
                 if not product_uom_qty:
